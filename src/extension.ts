@@ -1,7 +1,7 @@
 import * as path from "path";
 import * as vscode from "vscode";
 import { AccountStore, cursorStateDbPath, dataRoot } from "./accountStore";
-import { refreshAll, registerCommands, render, restartCursorToApplySession, syncCurrentSession } from "./commands";
+import { importCurrentAccountIfEmpty, refreshAll, registerCommands, render, restartCursorToApplySession, syncCurrentSession } from "./commands";
 import { findNodeBinary } from "./nodeBin";
 import { SessionService } from "./sessionService";
 import { AccountSidebarProvider } from "./sidebar/AccountSidebarProvider";
@@ -46,7 +46,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     void vscode.window.showErrorMessage(message);
   }
 
-  const sidebar = new AccountSidebarProvider();
+  const sidebar = new AccountSidebarProvider(resolveAuthor(context));
   const status = new StatusBarController();
   const view = vscode.window.registerWebviewViewProvider("cursorAccountManager.accounts", sidebar, {
     webviewOptions: { retainContextWhenHidden: true },
@@ -56,6 +56,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   try {
     await syncCurrentSession(app);
+    await importCurrentAccountIfEmpty(app);
     await render(app);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -74,4 +75,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
 export function deactivate(): void {
   return undefined;
+}
+
+function resolveAuthor(context: vscode.ExtensionContext): string {
+  const raw = (context.extension.packageJSON as { author?: string | { name?: string } }).author;
+  if (typeof raw === "string" && raw.trim()) {
+    return raw.trim();
+  }
+  if (raw && typeof raw === "object" && raw.name?.trim()) {
+    return raw.name.trim();
+  }
+  return "Mick";
 }

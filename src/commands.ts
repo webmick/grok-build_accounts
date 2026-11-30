@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 import { AccountStore, accountIdForEmail, cursorStateDbPath, dataRoot, pendingSessionPath } from "./accountStore";
 import { pendingAlerts } from "./alerts";
 import { detailText, displayNameFromProfile, parseManualReset, shanghaiDay } from "./format";
-import { closeLoginWindow, findCursorCli, launchLoginWindow, loginStateDbPath, loginWindowIsRunning, removeLoginProfile } from "./loginWindow";
+import { closeLoginWindow, findCursorCli, launchLoginWindow, loginStateDbPath, loginWindowIsRunning, removeLoginProfile, type CursorCliHint } from "./loginWindow";
 import { startRelaunchJob } from "./relaunch";
 import { SessionService } from "./sessionService";
 import { AccountSidebarProvider } from "./sidebar/AccountSidebarProvider";
@@ -64,6 +64,36 @@ export async function syncCurrentSession(app: AppRuntime): Promise<void> {
     return;
   }
   app.store.upsert({ ...existing, updatedAt: new Date().toISOString(), membershipType: live["cursorAuth/stripeMembershipType"] || existing.membershipType, subscriptionStatus: live["cursorAuth/stripeSubscriptionStatus"] || existing.subscriptionStatus }, live);
+}
+
+/** 档案为空时，把当前登录号静默写入本机，避免装完扩展侧栏空白。 */
+export async function importCurrentAccountIfEmpty(app: AppRuntime): Promise<boolean> {
+  if (app.store.list().length) {
+    return false;
+  }
+  const live = await app.sessions.readLive();
+  if (!sessionEmail(live) || !live["cursorAuth/accessToken"]) {
+    return false;
+  }
+  const meta = upsertCapturedSession(app, live);
+  try {
+    await refreshAccount(app, meta.id);
+  } catch (error) {
+    app.output.appendLine(error instanceof Error ? error.message : String(error));
+  }
+  await render(app);
+  notify(app);
+  void vscode.window.showInformationMessage(`已导入当前账号 ${meta.label}`);
+  return true;
+}
+
+function cursorCliHint(): CursorCliHint {
+  const configuredPath = vscode.workspace.getConfiguration("cursorAccountManager").get<string>("cursorPath");
+  return {
+    appRoot: vscode.env.appRoot,
+    execPath: process.execPath,
+    configuredPath: configuredPath || undefined,
+  };
 }
 
 export async function refreshAll(app: AppRuntime, options: { quiet: boolean }): Promise<void> {
@@ -167,7 +197,7 @@ async function addNewAccount(app: AppRuntime): Promise<void> {
   const profileDir = path.join(dataRoot(), "login-windows", String(Date.now()));
   fs.mkdirSync(profileDir, { recursive: true });
   try {
-    launchLoginWindow(profileDir);
+    launchLoginWindow(profileDir, cursorCliHint());
   } catch (error) {
     removeLoginProfile(profileDir);
     void vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
@@ -219,6 +249,34 @@ async function addNewAccount(app: AppRuntime): Promise<void> {
   }
 }
 
+function upsertCapturedSession(app: AppRuntime, live: SessionEntries, labelOverride?: string): AccountMeta {
+  const email = sessionEmail(live);
+  if (!email || !live["cursorAuth/accessToken"]) {
+    throw new Error("没有可用的登录会话。");
+  }
+  const existing = app.store.getByEmail(email);
+  const now = new Date().toISOString();
+  const label =
+    (labelOverride?.trim() ||
+      existing?.label ||
+      displayNameFromProfile(live["cursorAuth/cachedScopedProfile"]) ||
+      email).slice(0, 40);
+  const meta: AccountMeta = {
+    id: existing?.id ?? accountIdForEmail(email),
+    label,
+    email,
+    displayName: displayNameFromProfile(live["cursorAuth/cachedScopedProfile"]),
+    membershipType: live["cursorAuth/stripeMembershipType"],
+    subscriptionStatus: live["cursorAuth/stripeSubscriptionStatus"],
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+    usage: existing?.usage,
+    alertDay: existing?.alertDay,
+  };
+  app.store.upsert(meta, live);
+  return meta;
+}
+
 async function saveCapturedSession(app: AppRuntime, live: SessionEntries, title: string): Promise<boolean> {
   const email = sessionEmail(live);
   if (!email || !live["cursorAuth/accessToken"]) {
@@ -236,20 +294,7 @@ async function saveCapturedSession(app: AppRuntime, live: SessionEntries, title:
   if (!label?.trim()) {
     return false;
   }
-  const now = new Date().toISOString();
-  const meta: AccountMeta = {
-    id: existing?.id ?? accountIdForEmail(email),
-    label: label.trim().slice(0, 40),
-    email,
-    displayName: displayNameFromProfile(live["cursorAuth/cachedScopedProfile"]),
-    membershipType: live["cursorAuth/stripeMembershipType"],
-    subscriptionStatus: live["cursorAuth/stripeSubscriptionStatus"],
-    createdAt: existing?.createdAt ?? now,
-    updatedAt: now,
-    usage: existing?.usage,
-    alertDay: existing?.alertDay,
-  };
-  app.store.upsert(meta, live);
+  const meta = upsertCapturedSession(app, live, label);
   await refreshAccount(app, meta.id);
   await render(app);
   notify(app);
@@ -467,7 +512,7 @@ export function restartCursorToApplySession(app: AppRuntime): void {
       workerPath: app.workerPath,
       nodePath: app.nodePath,
       sessionPath: pendingSessionPath(),
-      cursorCli: findCursorCli(),
+      cursorCli: findCursorCli(cursorCliHint()),
       openArgs,
     },
     app.relaunchPath

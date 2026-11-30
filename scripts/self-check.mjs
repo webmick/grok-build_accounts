@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -13,6 +13,7 @@ const { formatReset, parseManualReset, usageBrief } = require("../out/format.js"
 const { parseUsage } = require("../out/usageClient.js");
 const { SessionService } = require("../out/sessionService.js");
 const { readLiveSession, writeLiveSession } = require("../out/sqliteClient.js");
+const { findCursorCli } = require("../out/loginWindow.js");
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const worker = path.join(root, "..", "out", "sqliteWorker.js");
@@ -146,4 +147,25 @@ try {
 
 const syntax = spawnSync(process.execPath, ["--check", worker], { encoding: "utf8" });
 assert(syntax.status === 0, syntax.stderr || "worker syntax");
+
+const fakeInstall = mkdtempSync(path.join(tmpdir(), "cam-cursor-"));
+try {
+  const appRoot = path.join(fakeInstall, "resources", "app");
+  const bin = path.join(appRoot, "bin");
+  mkdirSync(bin, { recursive: true });
+  const fakeCli = path.join(bin, "cursor.cmd");
+  writeFileSync(fakeCli, "@echo off\r\n");
+  writeFileSync(path.join(fakeInstall, "Cursor.exe"), "");
+  assert(findCursorCli({ appRoot }) === fakeCli, "cursor cli from appRoot");
+  assert(
+    findCursorCli({ execPath: path.join(fakeInstall, "Cursor.exe") }) === fakeCli,
+    "cursor cli from execPath"
+  );
+} finally {
+  rmSync(fakeInstall, { recursive: true, force: true });
+}
+
+const liveCli = findCursorCli();
+assert(typeof liveCli === "string" && liveCli.length > 0, "live cursor cli");
+
 console.log("self-check ok");
