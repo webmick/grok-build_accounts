@@ -78,7 +78,7 @@ npm run package
 安装打包结果：
 
 ```bash
-cursor --install-extension cursor-account-manager-0.1.12.vsix --force
+cursor --install-extension cursor-account-manager-0.1.13.vsix --force
 ```
 
 新增账号窗口会自动使用**当前正在运行的这份 Cursor**（`vscode.env.appRoot` / 本进程），不依赖固定安装目录。只有自动定位失败时，才需要在设置里填 `cursorAccountManager.cursorPath`。

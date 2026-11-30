@@ -85,7 +85,7 @@ export class AccountSidebarProvider implements vscode.WebviewViewProvider {
 function renderSidebarHtml(cards: AccountCardModel[], currentEmail: string, author: string): string {
   const nonce = String(Date.now());
   const body = cards.length ? cards.map(renderCard).join("") : renderEmpty(currentEmail, author);
-  const footer = `<footer class="brand">作者 ${esc(author)}</footer>`;
+  const footer = `<footer class="brand">会话仅保存在本机，请勿外传 — ${esc(author)}</footer>`;
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
