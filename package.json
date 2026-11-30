@@ -1,0 +1,171 @@
+{
+  "name": "cursor-account-manager",
+  "displayName": "Cursor 账号管理器",
+  "description": "在本机保存多个 Cursor 登录会话，一键切换，并查看每个号的用量与重置日。",
+  "version": "0.1.7",
+  "publisher": "local",
+  "author": "Mick",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:cursorAccountManager.accounts"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "check": "npm run compile && node scripts/self-check.mjs",
+    "package": "npm run compile && vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.7.2"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "cursorAccountManager.addNewAccount",
+        "title": "新增账号",
+        "category": "账号管理",
+        "icon": "$(add)"
+      },
+      {
+        "command": "cursorAccountManager.addAccount",
+        "title": "添加当前账号",
+        "category": "账号管理"
+      },
+      {
+        "command": "cursorAccountManager.switchAccount",
+        "title": "切换账号",
+        "category": "账号管理",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "cursorAccountManager.switchTo",
+        "title": "切换到此账号",
+        "category": "账号管理",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "cursorAccountManager.removeAccount",
+        "title": "删除账号",
+        "category": "账号管理",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "cursorAccountManager.renameAccount",
+        "title": "重命名账号",
+        "category": "账号管理"
+      },
+      {
+        "command": "cursorAccountManager.refreshUsage",
+        "title": "刷新全部用量",
+        "category": "账号管理",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "cursorAccountManager.refreshAccount",
+        "title": "刷新此账号用量",
+        "category": "账号管理",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "cursorAccountManager.updateSession",
+        "title": "用当前登录更新此账号",
+        "category": "账号管理"
+      },
+      {
+        "command": "cursorAccountManager.setResetDate",
+        "title": "手动设置重置日",
+        "category": "账号管理"
+      },
+      {
+        "command": "cursorAccountManager.restoreBackup",
+        "title": "恢复切换前的会话",
+        "category": "账号管理"
+      },
+      {
+        "command": "cursorAccountManager.showDetails",
+        "title": "查看账号详情",
+        "category": "账号管理"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "cursorAccountManager",
+          "title": "账号管理",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "cursorAccountManager": [
+        {
+          "type": "webview",
+          "id": "cursorAccountManager.accounts",
+          "name": "Cursor 账号"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "cursorAccountManager.addNewAccount",
+          "when": "view == cursorAccountManager.accounts",
+          "group": "navigation@1"
+        },
+        {
+          "command": "cursorAccountManager.refreshUsage",
+          "when": "view == cursorAccountManager.accounts",
+          "group": "navigation@2"
+        },
+        {
+          "command": "cursorAccountManager.switchAccount",
+          "when": "view == cursorAccountManager.accounts",
+          "group": "navigation@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Cursor 账号管理器",
+      "properties": {
+        "cursorAccountManager.lowUsagePercent": {
+          "type": "number",
+          "default": 80,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "已用比例达到该百分比时提醒。"
+        },
+        "cursorAccountManager.resetWarningHours": {
+          "type": "number",
+          "default": 24,
+          "minimum": 1,
+          "maximum": 168,
+          "description": "距离重置时间少于此小时数时提醒。"
+        },
+        "cursorAccountManager.refreshOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "启动时用已保存的会话刷新各账号用量。"
+        },
+        "cursorAccountManager.nodePath": {
+          "type": "string",
+          "default": "",
+          "description": "用于读写 Cursor 状态库的 Node.js 22+ 可执行文件。留空则从 PATH 查找。"
+        }
+      }
+    }
+  }
+}

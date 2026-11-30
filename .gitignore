@@ -1,0 +1,6 @@
+node_modules/
+out/
+*.vsix
+*.vsixmanifest
+.cursor-account-manager/
+*.log
