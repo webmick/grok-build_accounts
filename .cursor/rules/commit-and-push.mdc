@@ -1,0 +1,10 @@
+---
+description: When the user asks to commit code, also push to remote
+alwaysApply: true
+---
+
+# Commit implies push
+
+When the user asks to submit/commit code（提交代码、提交、commit 等）, after a successful local commit, **also push** to the tracked remote (`git push` / `git push -u` as needed) unless they explicitly say not to push.
+
+Do not ask whether to push in that case; just commit then push, and report both results.

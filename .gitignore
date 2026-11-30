@@ -4,3 +4,7 @@ out/
 *.vsixmanifest
 .cursor-account-manager/
 *.log
+.cursor/
+scripts/draw-icon.ps1
+scripts/fix-icon.ps1
+scripts/render-icon.mjs
