@@ -2,9 +2,12 @@
   "name": "cursor-account-manager",
   "displayName": "Cursor 账号管理器",
   "description": "在本机保存多个 Cursor 登录会话，一键切换，并查看每个号的用量与重置日。",
-  "version": "0.1.15",
-  "publisher": "local",
-  "author": "Mick",
+  "version": "0.1.36",
+  "publisher": "Mick",
+  "author": {
+    "name": "Mick"
+  },
+  "icon": "media/icon.png",
   "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
@@ -98,6 +101,11 @@
       {
         "command": "cursorAccountManager.showDetails",
         "title": "查看账号详情",
+        "category": "账号管理"
+      },
+      {
+        "command": "cursorAccountManager.openCursorAccount",
+        "title": "打开 Cursor 账号面板",
         "category": "账号管理"
       }
     ],

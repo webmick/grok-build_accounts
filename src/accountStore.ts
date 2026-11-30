@@ -12,6 +12,10 @@ export function pendingSessionPath(root = dataRoot()): string {
   return path.join(root, "pending-session.json");
 }
 
+export function openPanelIntentPath(root = dataRoot()): string {
+  return path.join(root, "open-panel-intent.json");
+}
+
 export function cursorStateDbPath(): string {
   const appData = process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
   return path.join(appData, "Cursor", "User", "globalStorage", "state.vscdb");
@@ -99,6 +103,17 @@ export class AccountStore {
   clearPending(): void {
     fs.rmSync(this.pendingPath(), { force: true });
     fs.rmSync(this.pendingSessionPath(), { force: true });
+  }
+
+  markOpenPanel(accountId: string): void {
+    writeJson(openPanelIntentPath(this.root), { accountId, createdAt: new Date().toISOString() });
+  }
+
+  consumeOpenPanel(): string | undefined {
+    const file = openPanelIntentPath(this.root);
+    const intent = readJson<{ accountId?: string }>(file);
+    fs.rmSync(file, { force: true });
+    return intent?.accountId;
   }
 
   writeBackup(session: SessionEntries, info: { email?: string; label?: string }): string {

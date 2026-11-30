@@ -1,7 +1,7 @@
 import * as path from "path";
 import * as vscode from "vscode";
 import { AccountStore, cursorStateDbPath, dataRoot } from "./accountStore";
-import { importCurrentAccountIfEmpty, refreshAll, registerCommands, render, restartCursorToApplySession, syncCurrentSession } from "./commands";
+import { importCurrentAccountIfEmpty, openPendingCursorPanel, refreshAll, registerCommands, render, restartCursorToApplySession, syncCurrentSession } from "./commands";
 import { findNodeBinary } from "./nodeBin";
 import { SessionService } from "./sessionService";
 import { AccountSidebarProvider } from "./sidebar/AccountSidebarProvider";
@@ -67,7 +67,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const refreshOnStartup = vscode.workspace.getConfiguration("cursorAccountManager").get<boolean>("refreshOnStartup") ?? true;
   if (refreshOnStartup && store.list().length) {
-    void refreshAll(app, { quiet: true }).catch((error: unknown) => {
+    status.setPhase("refresh");
+    void refreshAll(app, { quiet: true })
+      .catch((error: unknown) => {
+        output.appendLine(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => {
+        status.setPhase("ready");
+        void openPendingCursorPanel(app).catch((error: unknown) => {
+          output.appendLine(error instanceof Error ? error.message : String(error));
+        });
+      });
+  } else {
+    status.setPhase("ready");
+    void openPendingCursorPanel(app).catch((error: unknown) => {
       output.appendLine(error instanceof Error ? error.message : String(error));
     });
   }

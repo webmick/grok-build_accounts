@@ -10,6 +10,7 @@ import { SessionService } from "./sessionService";
 import { AccountSidebarProvider } from "./sidebar/AccountSidebarProvider";
 import { StatusBarController } from "./statusBar";
 import { sessionEmail } from "./sqliteClient";
+import { openAuthToken, sealAuthToken } from "./tokenVault";
 import type { AccountMeta, SessionEntries, UsageSnapshot } from "./types";
 import { fetchAccountUsage } from "./usageClient";
 
@@ -40,7 +41,66 @@ export function registerCommands(app: AppRuntime): vscode.Disposable[] {
     register("cursorAccountManager.setResetDate", (arg?: unknown) => setResetDate(app, arg)),
     register("cursorAccountManager.restoreBackup", () => restoreBackup(app)),
     register("cursorAccountManager.showDetails", (arg?: unknown) => showDetails(app, arg)),
+    register("cursorAccountManager.openCursorAccount", (arg?: unknown) => openAccountCursorPanel(app, arg)),
   ];
+}
+
+export async function openPendingCursorPanel(app: AppRuntime): Promise<void> {
+  const accountId = app.store.consumeOpenPanel();
+  if (!accountId) {
+    return;
+  }
+  const live = await app.sessions.readLive();
+  const meta = app.store.get(accountId);
+  if (!meta || sessionEmail(live).toLowerCase() !== meta.email.toLowerCase()) {
+    return;
+  }
+  await openCursorAccountPanel();
+}
+
+async function openAccountCursorPanel(app: AppRuntime, arg: unknown): Promise<void> {
+  const id = idFrom(arg) ?? (await resolveAccountId(app, undefined));
+  if (!id) {
+    return;
+  }
+  const meta = app.store.get(id);
+  if (!meta) {
+    return;
+  }
+  const live = await app.sessions.readLive();
+  if (sessionEmail(live).toLowerCase() === meta.email.toLowerCase()) {
+    await openCursorAccountPanel();
+    return;
+  }
+  const ok = await vscode.window.showWarningMessage(
+    `要查看 ${meta.label} 的 Cursor 面板，需要先切换到这个账号。Cursor 会退出并自动重新打开。`,
+    { modal: true },
+    "切换并打开"
+  );
+  if (ok !== "切换并打开") {
+    return;
+  }
+  try {
+    app.store.markOpenPanel(id);
+    await app.sessions.prepareSwitch(id);
+    restartCursorToApplySession(app);
+  } catch (error) {
+    app.output.appendLine(error instanceof Error ? error.message : String(error));
+    void vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
+  }
+}
+
+async function openCursorAccountPanel(): Promise<void> {
+  const candidates = ["cursorai.action.openAccountSettings", "cursor.openCursorSettings", "aiSettings.action.open"];
+  for (const command of candidates) {
+    try {
+      await vscode.commands.executeCommand(command);
+      return;
+    } catch {
+      // 不同 Cursor 版本命令名可能不同，继续试下一个。
+    }
+  }
+  void vscode.env.openExternal(vscode.Uri.parse("https://cursor.com/settings"));
 }
 
 export async function render(app: AppRuntime): Promise<void> {
@@ -144,20 +204,23 @@ async function refreshAccount(app: AppRuntime, id: string): Promise<void> {
     throw new Error("找不到这个账号。");
   }
   const session = app.store.readSession(id);
-  const accessToken = session["cursorAuth/accessToken"];
-  if (!accessToken) {
+  const storedAccess = session["cursorAuth/accessToken"];
+  if (!storedAccess) {
     throw new Error(`${meta.label} 没有保存登录会话。`);
   }
-  const result = await fetchAccountUsage(accessToken, session["cursorAuth/refreshToken"], meta.usage?.cycleStart);
+  const accessToken = openAuthToken(storedAccess);
+  const storedRefresh = session["cursorAuth/refreshToken"];
+  const refreshToken = storedRefresh ? openAuthToken(storedRefresh) : undefined;
+  const result = await fetchAccountUsage(accessToken, refreshToken, meta.usage?.cycleStart);
   const usage: UsageSnapshot = {
     ...result.usage,
     manualResetAt: meta.usage?.manualResetAt,
   };
   const nextSession: SessionEntries = { ...session };
   if (result.refreshed) {
-    nextSession["cursorAuth/accessToken"] = result.accessToken;
+    nextSession["cursorAuth/accessToken"] = sealAuthToken(result.accessToken);
     if (result.refreshToken) {
-      nextSession["cursorAuth/refreshToken"] = result.refreshToken;
+      nextSession["cursorAuth/refreshToken"] = sealAuthToken(result.refreshToken);
     }
   }
   const updated: AccountMeta = {
@@ -174,8 +237,8 @@ async function refreshAccount(app: AppRuntime, id: string): Promise<void> {
       if (sessionEmail(live).toLowerCase() === meta.email.toLowerCase()) {
         await app.sessions.writeTokens({
           ...live,
-          "cursorAuth/accessToken": result.accessToken,
-          "cursorAuth/refreshToken": result.refreshToken || live["cursorAuth/refreshToken"],
+          "cursorAuth/accessToken": nextSession["cursorAuth/accessToken"] || live["cursorAuth/accessToken"],
+          "cursorAuth/refreshToken": nextSession["cursorAuth/refreshToken"] || live["cursorAuth/refreshToken"],
         });
       }
     } catch (error) {

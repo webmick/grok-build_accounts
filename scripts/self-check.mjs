@@ -14,6 +14,7 @@ const { parseUsage } = require("../out/usageClient.js");
 const { SessionService } = require("../out/sessionService.js");
 const { readLiveSession, writeLiveSession } = require("../out/sqliteClient.js");
 const { findCursorCli } = require("../out/loginWindow.js");
+const { openAuthToken, sealAuthToken } = require("../out/tokenVault.js");
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const worker = path.join(root, "..", "out", "sqliteWorker.js");
@@ -167,5 +168,9 @@ try {
 
 const liveCli = findCursorCli();
 assert(typeof liveCli === "string" && liveCli.length > 0, "live cursor cli");
+
+const sealed = sealAuthToken("unit-token-value");
+assert(openAuthToken(sealed) === "unit-token-value", "token seal roundtrip");
+assert(openAuthToken("plain-token") === "plain-token", "plaintext token");
 
 console.log("self-check ok");

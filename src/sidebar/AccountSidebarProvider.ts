@@ -7,6 +7,7 @@ export class AccountSidebarProvider implements vscode.WebviewViewProvider {
   private accounts: AccountMeta[] = [];
   private currentEmail = "";
   private lowPercent = 80;
+  private loaded = false;
 
   constructor(private readonly author: string) {}
 
@@ -23,6 +24,7 @@ export class AccountSidebarProvider implements vscode.WebviewViewProvider {
     this.accounts = accounts;
     this.currentEmail = currentEmail;
     this.lowPercent = lowPercent;
+    this.loaded = true;
     this.paint();
   }
 
@@ -68,6 +70,9 @@ export class AccountSidebarProvider implements vscode.WebviewViewProvider {
           await vscode.commands.executeCommand("cursorAccountManager.removeAccount", id);
         }
         break;
+      case "openCursor":
+        await vscode.commands.executeCommand("cursorAccountManager.openCursorAccount", id);
+        break;
       default:
         break;
     }
@@ -77,14 +82,14 @@ export class AccountSidebarProvider implements vscode.WebviewViewProvider {
     if (!this.view) {
       return;
     }
-    const cards = toAccountCards(this.accounts, this.currentEmail, this.lowPercent);
-    this.view.webview.html = renderSidebarHtml(cards, this.currentEmail, this.author);
+    const cards = this.loaded ? toAccountCards(this.accounts, this.currentEmail, this.lowPercent) : [];
+    this.view.webview.html = renderSidebarHtml(cards, this.currentEmail, this.author, this.loaded);
   }
 }
 
-function renderSidebarHtml(cards: AccountCardModel[], currentEmail: string, author: string): string {
+function renderSidebarHtml(cards: AccountCardModel[], currentEmail: string, author: string, loaded: boolean): string {
   const nonce = String(Date.now());
-  const body = cards.length ? cards.map(renderCard).join("") : renderEmpty(currentEmail, author);
+  const body = !loaded ? renderLoading() : cards.length ? cards.map(renderCard).join("") : renderEmpty(currentEmail, author);
   const footer = `<footer class="brand">会话仅保存在本机，请勿外传 — ${esc(author)}</footer>`;
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -95,18 +100,37 @@ function renderSidebarHtml(cards: AccountCardModel[], currentEmail: string, auth
   body { margin: 0; padding: 10px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: 12px; }
   .list { display: flex; flex-direction: column; gap: 8px; }
   .card { position: relative; border: 1px solid var(--vscode-widget-border, rgba(127,127,127,.35)); border-radius: 8px; padding: 10px; background: var(--vscode-editor-background, transparent); }
-  .head, .row, .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .name { font-size: 13px; font-weight: 600; }
+  .head, .row { display: flex; align-items: center; gap: 8px; }
+  .head { justify-content: space-between; }
+  .name { min-width: 0; flex: 1; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .badge {
-    font-size: 11px; font-weight: 700; letter-spacing: .04em;
-    padding: 2px 8px; border-radius: 999px;
+    flex: 0 0 auto;
+    font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 8px; border-radius: 999px; border: 0; cursor: default;
     background: var(--vscode-button-background);
     color: var(--vscode-button-foreground);
   }
+  .switch {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 4px;
+    font: inherit; font-size: 12px; font-weight: 600;
+    padding: 0; border: 0; border-radius: 0;
+    background: transparent; cursor: pointer;
+    color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+  }
+  .switch svg { width: 12px; height: 12px; flex: 0 0 auto; }
+  .switch:hover { text-decoration: underline; filter: none; }
   .email { margin-top: 4px; color: var(--vscode-descriptionForeground); word-break: break-all; }
   .meta { margin-top: 6px; color: var(--vscode-descriptionForeground); }
   .usage { margin-top: 8px; }
-  .usage strong { font-size: 18px; font-weight: 650; }
+  .usage .row { justify-content: space-between; }
+  .percent {
+    margin: 0; padding: 0; border: 0; background: transparent;
+    color: inherit; font: inherit; cursor: pointer;
+  }
+  .percent strong { font-size: 18px; font-weight: 650; }
+  .percent:hover strong { color: var(--vscode-textLink-foreground, var(--vscode-button-background)); }
+  .percent:hover { filter: none; }
   .track {
     margin-top: 6px; height: 6px; border-radius: 99px; overflow: hidden;
     background: color-mix(in srgb, var(--vscode-foreground) 18%, transparent);
@@ -116,22 +140,32 @@ function renderSidebarHtml(cards: AccountCardModel[], currentEmail: string, auth
   .fill.warn { background: var(--vscode-charts-yellow, #d29922); }
   .fill.full { background: var(--vscode-charts-red, #f85149); }
   .fill.unknown { width: 0; }
-  .reset { margin-top: 8px; }
+  .foot {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    margin-top: 8px; row-gap: 4px;
+  }
+  .foot .reset { margin: 0; }
+  .foot .spacer { flex: 1 1 12px; min-width: 12px; height: 0; }
+  .foot .fetched { margin: 0; color: var(--vscode-descriptionForeground); }
   .sub { margin-top: 4px; color: var(--vscode-descriptionForeground); }
   .error { margin-top: 6px; color: var(--vscode-errorForeground, #f85149); }
-  .actions { position: relative; margin-top: 10px; justify-content: flex-start; }
-  button, summary { font: inherit; font-size: 12px; border: 0; border-radius: 4px; padding: 4px 8px; cursor: pointer; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); }
+  .actions {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin-top: 10px;
+  }
+  button {
+    font: inherit; font-size: 12px; border: 0; border-radius: 4px;
+    padding: 4px 8px; cursor: pointer;
+    background: var(--vscode-button-secondaryBackground);
+    color: var(--vscode-button-secondaryForeground);
+  }
   button.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+  button.danger {
+    background: color-mix(in srgb, var(--vscode-errorForeground, #f85149) 14%, transparent);
+    color: var(--vscode-errorForeground, #f85149);
+  }
   button:hover { filter: brightness(1.08); }
   button:active { transform: translateY(1px); }
-  details.more { position: relative; margin-left: auto; }
-  summary { list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  .menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; min-width: 132px; padding: 4px; border-radius: 6px; background: var(--vscode-menu-background, var(--vscode-editor-background)); border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border)); box-shadow: 0 8px 24px rgba(0,0,0,.28); }
-  .menu::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
-  .menu button { display: block; width: 100%; text-align: left; background: transparent; color: var(--vscode-menu-foreground, var(--vscode-foreground)); border-radius: 4px; }
-  .menu button:hover { background: var(--vscode-menu-selectionBackground, var(--vscode-list-hoverBackground)); color: var(--vscode-menu-selectionForeground, var(--vscode-foreground)); filter: none; }
-  .menu button.danger { color: var(--vscode-errorForeground, #f85149); }
   .empty {
     display: flex; flex-direction: column; gap: 14px;
     padding: 18px 12px 14px;
@@ -183,6 +217,22 @@ function renderSidebarHtml(cards: AccountCardModel[], currentEmail: string, auth
   .empty-divider::before, .empty-divider::after {
     content: ""; height: 1px; background: var(--vscode-widget-border, rgba(127,127,127,.35));
   }
+  .loading {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--vscode-widget-border, rgba(127,127,127,.28));
+  }
+  .spin {
+    width: 16px; height: 16px; flex: 0 0 auto;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--vscode-foreground) 20%, transparent);
+    border-top-color: var(--vscode-button-background);
+    animation: spin .8s linear infinite;
+  }
+  .loading strong { display: block; font-size: 13px; font-weight: 650; }
+  .loading p { margin: 4px 0 0; color: var(--vscode-descriptionForeground); line-height: 1.45; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .empty-author {
     margin: 2px 0 0;
     font-size: 11px;
@@ -207,16 +257,9 @@ function renderSidebarHtml(cards: AccountCardModel[], currentEmail: string, auth
   ${cards.length ? footer : ""}
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
-    document.querySelectorAll("details.more").forEach((menu) => {
-      menu.addEventListener("mouseenter", () => menu.setAttribute("open", ""));
-      menu.addEventListener("mouseleave", () => menu.removeAttribute("open"));
-      menu.querySelector("summary")?.addEventListener("click", (event) => event.preventDefault());
-    });
     document.body.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target.closest("[data-command]") : null;
       if (target) {
-        const menu = target.closest("details");
-        if (menu) menu.removeAttribute("open");
         vscode.postMessage({ command: target.getAttribute("data-command"), id: target.getAttribute("data-id") || "" });
       }
     });
@@ -228,37 +271,51 @@ function renderSidebarHtml(cards: AccountCardModel[], currentEmail: string, auth
 function renderCard(card: AccountCardModel): string {
   const width = card.percent == null ? 0 : Math.max(0, Math.min(100, card.percent));
   const plan = [card.plan, card.period].filter(Boolean).join(" · ");
-  const switchButton = card.isCurrent ? "" : `<button class="primary" data-command="switch" data-id="${esc(card.id)}">切换</button>`;
+  const lead = card.isCurrent
+    ? '<span class="badge">当前</span>'
+    : `<button class="switch" data-command="switch" data-id="${esc(card.id)}" type="button"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M10.5 12.5l3-3-3-3M3 6.5h8.5M13 9.5H4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>切换</button>`;
   return `<article class="card${card.isCurrent ? " current" : ""}">
     <div class="head">
       <div class="name">${esc(card.label)}</div>
-      ${card.isCurrent ? '<span class="badge">当前</span>' : ""}
+      ${lead}
     </div>
     <div class="email">${esc(card.email)}</div>
     <div class="meta">${esc(plan)}</div>
     <div class="usage">
-      <div class="row"><span>已用</span><strong>${esc(card.percentLabel)}</strong></div>
+      <div class="row">
+        <span>已用</span>
+        <button class="percent" data-command="openCursor" data-id="${esc(card.id)}" type="button" title="打开 Cursor 面板">
+          <strong>${esc(card.percentLabel)}</strong>
+        </button>
+      </div>
       <div class="track"><div class="fill ${card.level}" style="width:${width}%"></div></div>
       ${card.quota ? `<div class="sub">${esc(card.quota)}</div>` : ""}
     </div>
-    <div class="reset">${esc(card.reset)}</div>
+    <div class="foot">
+      <span class="reset">${esc(card.reset)}</span>
+      <span class="spacer" aria-hidden="true"></span>
+      <span class="fetched">刷新于 ${esc(card.fetched)}</span>
+    </div>
     ${card.tokens ? `<div class="sub">${esc(card.tokens)}</div>` : ""}
-    <div class="sub">刷新于 ${esc(card.fetched)}</div>
     ${card.error ? `<div class="error">${esc(card.error)}</div>` : ""}
     <div class="actions">
-      ${switchButton}
-      <button data-command="refresh" data-id="${esc(card.id)}">刷新</button>
-      <details class="more">
-        <summary>更多</summary>
-        <div class="menu">
-          <button data-command="rename" data-id="${esc(card.id)}">重命名</button>
-          <button data-command="reset" data-id="${esc(card.id)}">设置重置日</button>
-          <button data-command="update" data-id="${esc(card.id)}">更新会话</button>
-          <button class="danger" data-command="remove" data-id="${esc(card.id)}">删除</button>
-        </div>
-      </details>
+      <button data-command="refresh" data-id="${esc(card.id)}" type="button">刷新</button>
+      <button data-command="rename" data-id="${esc(card.id)}" type="button">重命名</button>
+      <button data-command="reset" data-id="${esc(card.id)}" type="button">重置日</button>
+      ${card.error && card.error.includes("过期") ? `<button class="primary" data-command="update" data-id="${esc(card.id)}" type="button">更新会话</button>` : ""}
+      <button class="danger" data-command="remove" data-id="${esc(card.id)}" type="button">删除</button>
     </div>
   </article>`;
+}
+
+function renderLoading(): string {
+  return `<section class="loading">
+    <span class="spin" aria-hidden="true"></span>
+    <div>
+      <strong>正在读取账号</strong>
+      <p>登录和用量马上就好。</p>
+    </div>
+  </section>`;
 }
 
 function renderEmpty(currentEmail: string, author: string): string {
@@ -277,7 +334,7 @@ function renderEmpty(currentEmail: string, author: string): string {
   return `<section class="empty">
     <div class="empty-hero">
       <div class="empty-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M3.5 18.8c0 .66.54 1.2 1.2 1.2h14.6c.66 0 1.2-.54 1.2-1.2V10.4c0-3.55-2.55-6-5.45-6-1.35 0-2.5.55-3.05 1.45C11.45 4.95 10.3 4.4 8.95 4.4 6.05 4.4 3.5 6.85 3.5 10.4v8.4Z"/></svg>
       </div>
       <div class="empty-heading">
         <h2 class="empty-title">开始管理账号</h2>
