@@ -95,15 +95,22 @@ function renderSidebarHtml(cards: AccountCardModel[], currentEmail: string, auth
   body { margin: 0; padding: 10px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: 12px; }
   .list { display: flex; flex-direction: column; gap: 8px; }
   .card { position: relative; border: 1px solid var(--vscode-widget-border, rgba(127,127,127,.35)); border-radius: 8px; padding: 10px; background: var(--vscode-editor-background, transparent); }
-  .card.current { border-color: var(--vscode-focusBorder); }
   .head, .row, .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .name { font-size: 13px; font-weight: 600; }
-  .badge { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: var(--vscode-badge-background); color: var(--vscode-badge-foreground); }
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+  }
   .email { margin-top: 4px; color: var(--vscode-descriptionForeground); word-break: break-all; }
   .meta { margin-top: 6px; color: var(--vscode-descriptionForeground); }
   .usage { margin-top: 8px; }
   .usage strong { font-size: 18px; font-weight: 650; }
-  .track { margin-top: 6px; height: 6px; border-radius: 99px; background: var(--vscode-input-background, rgba(127,127,127,.25)); overflow: hidden; }
+  .track {
+    margin-top: 6px; height: 6px; border-radius: 99px; overflow: hidden;
+    background: color-mix(in srgb, var(--vscode-foreground) 18%, transparent);
+  }
   .fill { height: 100%; border-radius: 99px; }
   .fill.ok { background: var(--vscode-charts-green, #3fb950); }
   .fill.warn { background: var(--vscode-charts-yellow, #d29922); }

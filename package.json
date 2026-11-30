@@ -2,7 +2,7 @@
   "name": "cursor-account-manager",
   "displayName": "Cursor 账号管理器",
   "description": "在本机保存多个 Cursor 登录会话，一键切换，并查看每个号的用量与重置日。",
-  "version": "0.1.13",
+  "version": "0.1.15",
   "publisher": "local",
   "author": "Mick",
   "license": "MIT",
