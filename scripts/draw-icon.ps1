@@ -1,67 +1,51 @@
-﻿Add-Type -AssemblyName System.Drawing
+﻿# 按 Mick 官网 .logo 样式生成扩展图标：
+# linear-gradient(135deg, #1F6FEB, #2DD4BF) + 白色粗体 M + 圆角方块
+Add-Type -AssemblyName System.Drawing
 
-$dst = "D:\Mick\cursor_account\media\icon.png"
-$preview = "C:\Users\Administrator\.cursor\projects\d-Mick\assets\icon-preview.png"
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$dst = Join-Path $root "media\icon.png"
 $size = 128
+# 官网 36px / radius 10px → 128 比例约 35.6
+$radius = [int][math]::Round(10.0 / 36.0 * $size)
+
 $bmp = New-Object System.Drawing.Bitmap $size, $size
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
 $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+$g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+$g.Clear([System.Drawing.Color]::Transparent)
 
-$bgColor = [System.Drawing.Color]::FromArgb(255, 31, 35, 40)
-$fgColor = [System.Drawing.Color]::FromArgb(255, 245, 245, 245)
-$bg = New-Object System.Drawing.SolidBrush $bgColor
-$fg = New-Object System.Drawing.SolidBrush $fgColor
+$path = New-Object System.Drawing.Drawing2D.GraphicsPath
+$path.AddArc(0, 0, $radius * 2, $radius * 2, 180, 90)
+$path.AddArc($size - $radius * 2, 0, $radius * 2, $radius * 2, 270, 90)
+$path.AddArc($size - $radius * 2, $size - $radius * 2, $radius * 2, $radius * 2, 0, 90)
+$path.AddArc(0, $size - $radius * 2, $radius * 2, $radius * 2, 90, 90)
+$path.CloseFigure()
 
-$g.Clear($bgColor)
+# 135deg：左上 → 右下
+$c1 = [System.Drawing.Color]::FromArgb(255, 31, 111, 235)   # #1F6FEB
+$c2 = [System.Drawing.Color]::FromArgb(255, 45, 212, 191)  # #2DD4BF
+$brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush (
+  (New-Object System.Drawing.Point 0, 0),
+  (New-Object System.Drawing.Point $size, $size),
+  $c1,
+  $c2
+)
+$g.FillPath($brush, $path)
 
-# 圆角遮罩：先铺底，再画内容，最后用圆角裁切更麻烦；这里直接画圆角矩形底
-$round = New-Object System.Drawing.Drawing2D.GraphicsPath
-$rad = 28
-$round.AddArc(0, 0, $rad, $rad, 180, 90)
-$round.AddArc($size - $rad, 0, $rad, $rad, 270, 90)
-$round.AddArc($size - $rad, $size - $rad, $rad, $rad, 0, 90)
-$round.AddArc(0, $size - $rad, $rad, $rad, 90, 90)
-$round.CloseFigure()
-$g.SetClip($round)
-$g.Clear($bgColor)
-
-# 左柱
-$g.FillRectangle($fg, 22, 24, 18, 84)
-# 右柱
-$g.FillRectangle($fg, 88, 24, 18, 84)
-# 左斜
-$leftDiag = New-Object System.Drawing.Drawing2D.GraphicsPath
-$leftDiag.AddPolygon(@(
-  (New-Object System.Drawing.PointF 40, 24),
-  (New-Object System.Drawing.PointF 58, 24),
-  (New-Object System.Drawing.PointF 64, 52),
-  (New-Object System.Drawing.PointF 52, 52)
-))
-$g.FillPath($fg, $leftDiag)
-# 右斜
-$rightDiag = New-Object System.Drawing.Drawing2D.GraphicsPath
-$rightDiag.AddPolygon(@(
-  (New-Object System.Drawing.PointF 70, 24),
-  (New-Object System.Drawing.PointF 88, 24),
-  (New-Object System.Drawing.PointF 76, 52),
-  (New-Object System.Drawing.PointF 64, 52)
-))
-$g.FillPath($fg, $rightDiag)
-# 中间横梁（平直谷底，不要半圆缺口）
-$g.FillRectangle($fg, 52, 48, 24, 10)
-
-# 小人：完整圆头 + 肩，和 M 之间是普通空隙，没有半圆罩
-$g.FillEllipse($fg, 54, 62, 20, 20)
-$shoulder = New-Object System.Drawing.Drawing2D.GraphicsPath
-$shoulder.AddArc(46, 82, 36, 30, 200, 140)
-$shoulder.AddLine(78, 108, 50, 108)
-$shoulder.CloseFigure()
-$g.FillPath($fg, $shoulder)
+# 白色粗体 M（对应官网 font-weight: 800 / 19px @ 36 → ~68px @ 128）
+$fontSize = [single](19.0 / 36.0 * $size)
+$font = New-Object System.Drawing.Font "Segoe UI", $fontSize, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
+$sf = New-Object System.Drawing.StringFormat
+$sf.Alignment = [System.Drawing.StringAlignment]::Center
+$sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+$white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
+# 轻微下移，视觉居中
+$rect = New-Object System.Drawing.RectangleF 0, 1.5, $size, $size
+$g.DrawString("M", $font, $white, $rect, $sf)
 
 $bmp.Save($dst, [System.Drawing.Imaging.ImageFormat]::Png)
-$bmp.Save($preview, [System.Drawing.Imaging.ImageFormat]::Png)
 
-$g.Dispose(); $bmp.Dispose(); $bg.Dispose(); $fg.Dispose()
-$round.Dispose(); $leftDiag.Dispose(); $rightDiag.Dispose(); $shoulder.Dispose()
-Write-Output "ok"
+$g.Dispose(); $bmp.Dispose(); $brush.Dispose(); $path.Dispose()
+$font.Dispose(); $sf.Dispose(); $white.Dispose()
+Write-Output "wrote $dst"

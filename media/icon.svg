@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <!-- 卡通圆润笔画 M：两竖 + 中间 V，可读作字母 -->
+  <!-- 活动栏图标：必须单色 currentColor，由主题着色 -->
   <path
     fill="currentColor"
     fill-rule="evenodd"

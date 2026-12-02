@@ -6,13 +6,35 @@
 
 数据只写在本机 `%USERPROFILE%\.cursor-account-manager\`，不会上传。
 
+## 安装
+
+1. 安装 [Node.js](https://nodejs.org/) **22 或更高版本**（扩展要用它读写 Cursor 的状态库；这个库很大，不能整份读进内存）。安装后确认终端能跑通：
+
+   ```bash
+   node -v
+   ```
+
+2. 拿到本仓库打包好的 `cursor-account-manager-*.vsix`（或自己按下方「开发」打一份）。
+
+3. 任选一种方式安装扩展：
+
+   - **界面**：Cursor → 扩展（Extensions）→ 右上角 `···` → **Install from VSIX…** → 选中该 `.vsix` 文件。
+   - **命令行**（在 `.vsix` 所在目录执行，版本号按实际文件名改）：
+
+     ```bash
+     cursor --install-extension cursor-account-manager-0.1.38.vsix --force
+     ```
+
+4. 命令面板执行 **Developer: Reload Window** 重载窗口。侧栏应出现「账号管理」。
+
+新增账号窗口会自动使用**当前正在运行的这份 Cursor**（`vscode.env.appRoot` / 本进程），一般不用改路径。只有自动定位失败时，才需要在设置里搜并填写 `cursorAccountManager.cursorPath`。
+
 ## 第一次使用
 
-1. 安装 Node.js 22 或更高版本（扩展要用它读写 Cursor 的状态库，这个库很大，不能整份读进内存）。
-2. 安装扩展后重载窗口。
-3. 打开「账号管理」侧栏，点「新增账号」。会另开一个 Cursor 窗口，在那个窗口登录要保存的号，当前窗口不用退出。
-4. 登录完成后回到原来的窗口，点「已登录」，给这个号起个备注名。
-5. 其它号重复「新增账号」。之后用「切换账号」。Cursor 会退出并自动重新打开，设置里的账号才会一起换掉。
+1. 按上面完成安装并重载窗口。
+2. 打开「账号管理」侧栏，点「新增账号」。会另开一个 Cursor 窗口，在那个窗口登录要保存的号，当前窗口不用退出。
+3. 登录完成后回到原来的窗口，点「已登录」，给这个号起个备注名。
+4. 其它号重复「新增账号」。之后用「切换账号」。Cursor 会退出并自动重新打开，设置里的账号才会一起换掉。
 
 「添加当前账号」仍可以把现在这个窗口里的登录直接存下来。
 
@@ -75,10 +97,4 @@ npm run package
 
 `npm run check` 会在临时数据库上验证会话读写，不会改你正在用的 Cursor 登录。
 
-安装打包结果：
-
-```bash
-cursor --install-extension cursor-account-manager-0.1.36.vsix --force
-```
-
-新增账号窗口会自动使用**当前正在运行的这份 Cursor**（`vscode.env.appRoot` / 本进程），不依赖固定安装目录。只有自动定位失败时，才需要在设置里填 `cursorAccountManager.cursorPath`。
+打出的 `.vsix` 按上文「安装」一节装进 Cursor。
