@@ -1,6 +1,6 @@
 /**
  * 独立进程运行，使用系统 Node 22 的 node:sqlite。
- * Cursor 的 state.vscdb 可能有十几 GB，不能整库读进内存。
+ * 状态库 state.vscdb 可能有十几 GB，不能整库读进内存。
  * 只通过 stdin/stdout 交换 JSON，不打印键值。
  */
 import { DatabaseSync } from "node:sqlite";
@@ -28,7 +28,7 @@ function fail(error: unknown): never {
   process.stdout.write(
     JSON.stringify({
       ok: false,
-      error: busy ? "Cursor 正在占用状态库。请只留一个窗口后重试。" : "读写 Cursor 状态库失败。",
+      error: busy ? "状态库正在被占用。请只留一个窗口后重试。" : "读写状态库失败。",
     })
   );
   process.exit(1);

@@ -34,7 +34,7 @@ export class SessionService {
   }
 
   /**
-   * Cursor 退出时可能把内存里的旧登录写回状态库。
+   * 应用退出时可能把内存里的旧登录写回状态库。
    * 若重载后邮箱不对，再写一次目标会话。
    */
   async reapplyPending(): Promise<"ok" | "reload" | "giveup" | "idle"> {

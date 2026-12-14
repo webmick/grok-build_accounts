@@ -60,7 +60,7 @@ function assertNode22(nodePath: string): Promise<string> {
       }
       const major = Number(stdout.trim().split(".")[0]);
       if (!Number.isFinite(major) || major < 22) {
-        reject(new Error(`需要 Node.js 22 或更高版本来读写 Cursor 状态库，当前是 ${stdout.trim()}（${nodePath}）。`));
+        reject(new Error(`需要 Node.js 22 或更高版本来读写状态库，当前是 ${stdout.trim()}（${nodePath}）。`));
         return;
       }
       resolve(nodePath);

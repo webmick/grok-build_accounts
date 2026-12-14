@@ -8,14 +8,14 @@ const KEY_PREFIX = "DPAPI";
 
 let cachedKey: Buffer | undefined;
 
-/** Cursor 把 access/refresh 以本机密钥加密后写入状态库。调用接口前要先解开。 */
+/** 应用把 access/refresh 以本机密钥加密后写入状态库。调用接口前要先解开。 */
 export function openAuthToken(stored: string): string {
   if (!stored.startsWith(STORAGE_PREFIX)) {
     return stored;
   }
   const packed = Buffer.from(stored.slice(STORAGE_PREFIX.length), "base64");
   if (packed.subarray(0, 3).toString("latin1") !== "v10" || packed.length < 3 + 12 + 16) {
-    throw new Error("无法解密登录令牌：密文格式不是当前 Cursor 的本机加密。");
+    throw new Error("无法解密登录令牌：密文格式不是当前应用的本机加密。");
   }
   const key = loadKey();
   const iv = packed.subarray(3, 15);
@@ -26,7 +26,7 @@ export function openAuthToken(stored: string): string {
   return Buffer.concat([decipher.update(body), decipher.final()]).toString("utf8");
 }
 
-/** 刷新得到的新令牌写回状态库前，按 Cursor 的格式重新加密。 */
+/** 刷新得到的新令牌写回状态库前，按应用的格式重新加密。 */
 export function sealAuthToken(plain: string): string {
   if (plain.startsWith(STORAGE_PREFIX)) {
     return plain;
@@ -51,21 +51,21 @@ function loadKey(): Buffer {
   const appData = process.env.APPDATA || path.join(process.env.USERPROFILE || "", "AppData", "Roaming");
   const file = path.join(appData, "Cursor", "Local State");
   if (!fs.existsSync(file)) {
-    throw new Error("找不到 Cursor 的本机密钥，无法读取加密后的登录令牌。");
+    throw new Error("找不到本机密钥，无法读取加密后的登录令牌。");
   }
   const state = JSON.parse(fs.readFileSync(file, "utf8")) as { os_crypt?: { encrypted_key?: string } };
   const encoded = state.os_crypt?.encrypted_key;
   if (!encoded) {
-    throw new Error("Cursor 本机密钥不完整，无法读取加密后的登录令牌。");
+    throw new Error("本机密钥不完整，无法读取加密后的登录令牌。");
   }
   const wrapped = Buffer.from(encoded, "base64");
   if (wrapped.subarray(0, KEY_PREFIX.length).toString("utf8") !== KEY_PREFIX) {
-    throw new Error("Cursor 本机密钥格式无法识别。");
+    throw new Error("本机密钥格式无法识别。");
   }
   cachedKey = unprotect(wrapped.subarray(KEY_PREFIX.length));
   if (cachedKey.length !== 32) {
     cachedKey = undefined;
-    throw new Error("Cursor 本机密钥长度异常。");
+    throw new Error("本机密钥长度异常。");
   }
   return cachedKey;
 }
@@ -83,7 +83,7 @@ function unprotect(blob: Buffer): Buffer {
     env: { ...process.env, CAM_BLOB: blob.toString("base64") },
   });
   if (result.status !== 0 || !result.stdout.trim()) {
-    throw new Error("无法用当前 Windows 用户解开 Cursor 的登录令牌。");
+    throw new Error("无法用当前 Windows 用户解开登录令牌。");
   }
   return Buffer.from(result.stdout.trim(), "base64");
 }

@@ -20,7 +20,7 @@ export function runSqliteWorker(nodePath: string, workerPath: string, payload: u
     let stderr = "";
     const timer = setTimeout(() => {
       child.kill();
-      reject(new Error("读写 Cursor 状态库超时。"));
+      reject(new Error("读写状态库超时。"));
     }, timeoutMs);
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
@@ -48,7 +48,7 @@ export function runSqliteWorker(nodePath: string, workerPath: string, payload: u
       try {
         const parsed = JSON.parse(line) as WorkerResult;
         if (!parsed.ok) {
-          reject(new Error(parsed.error || "读写 Cursor 状态库失败。"));
+          reject(new Error(parsed.error || "读写状态库失败。"));
           return;
         }
         resolve(parsed);
@@ -63,7 +63,7 @@ export function runSqliteWorker(nodePath: string, workerPath: string, payload: u
 
 export async function readLiveSession(nodePath: string, workerPath: string, dbPath: string): Promise<SessionEntries> {
   if (!fs.existsSync(dbPath)) {
-    throw new Error(`找不到 Cursor 状态库：${dbPath}`);
+    throw new Error(`找不到状态库：${dbPath}`);
   }
   const result = await runSqliteWorker(nodePath, workerPath, {
     cmd: "read",
@@ -80,7 +80,7 @@ export async function writeLiveSession(
   entries: SessionEntries
 ): Promise<void> {
   if (!fs.existsSync(dbPath)) {
-    throw new Error(`找不到 Cursor 状态库：${dbPath}`);
+    throw new Error(`找不到状态库：${dbPath}`);
   }
   const clean: SessionEntries = {};
   for (const key of AUTH_KEYS) {

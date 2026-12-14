@@ -41,7 +41,7 @@ export function registerCommands(app: AppRuntime): vscode.Disposable[] {
     register("grokBuildAccounts.setResetDate", (arg?: unknown) => setResetDate(app, arg)),
     register("grokBuildAccounts.restoreBackup", () => restoreBackup(app)),
     register("grokBuildAccounts.showDetails", (arg?: unknown) => showDetails(app, arg)),
-    register("grokBuildAccounts.openCursorAccount", (arg?: unknown) => openAccountCursorPanel(app, arg)),
+    register("grokBuildAccounts.openAccountPanel", (arg?: unknown) => openAccountCursorPanel(app, arg)),
   ];
 }
 
@@ -55,7 +55,7 @@ export async function openPendingCursorPanel(app: AppRuntime): Promise<void> {
   if (!meta || sessionEmail(live).toLowerCase() !== meta.email.toLowerCase()) {
     return;
   }
-  await openCursorAccountPanel();
+  await openAccountSettingsPanel();
 }
 
 async function openAccountCursorPanel(app: AppRuntime, arg: unknown): Promise<void> {
@@ -69,11 +69,11 @@ async function openAccountCursorPanel(app: AppRuntime, arg: unknown): Promise<vo
   }
   const live = await app.sessions.readLive();
   if (sessionEmail(live).toLowerCase() === meta.email.toLowerCase()) {
-    await openCursorAccountPanel();
+    await openAccountSettingsPanel();
     return;
   }
   const ok = await vscode.window.showWarningMessage(
-    `要查看 ${meta.label} 的 Cursor 面板，需要先切换到这个账号。Cursor 会退出并自动重新打开。`,
+    `要查看 ${meta.label} 的账号面板，需要先切换到这个账号。应用会退出并自动重新打开。`,
     { modal: true },
     "切换并打开"
   );
@@ -90,14 +90,14 @@ async function openAccountCursorPanel(app: AppRuntime, arg: unknown): Promise<vo
   }
 }
 
-async function openCursorAccountPanel(): Promise<void> {
+async function openAccountSettingsPanel(): Promise<void> {
   const candidates = ["cursorai.action.openAccountSettings", "cursor.openCursorSettings", "aiSettings.action.open"];
   for (const command of candidates) {
     try {
       await vscode.commands.executeCommand(command);
       return;
     } catch {
-      // 不同 Cursor 版本命令名可能不同，继续试下一个。
+      // 不同版本命令名可能不同，继续试下一个。
     }
   }
   void vscode.env.openExternal(vscode.Uri.parse("https://cursor.com/settings"));
@@ -148,7 +148,7 @@ export async function importCurrentAccountIfEmpty(app: AppRuntime): Promise<bool
 }
 
 function cursorCliHint(): CursorCliHint {
-  const configuredPath = vscode.workspace.getConfiguration("grokBuildAccounts").get<string>("cursorPath");
+  const configuredPath = vscode.workspace.getConfiguration("grokBuildAccounts").get<string>("appPath");
   return {
     appRoot: vscode.env.appRoot,
     execPath: process.execPath,
@@ -250,7 +250,7 @@ async function refreshAccount(app: AppRuntime, id: string): Promise<void> {
 async function addAccount(app: AppRuntime): Promise<void> {
   const live = await app.sessions.readLive();
   if (!sessionEmail(live) || !live["cursorAuth/accessToken"]) {
-    void vscode.window.showErrorMessage("当前没有 Cursor 登录。请先登录，或用「新增账号」在新窗口登录。");
+    void vscode.window.showErrorMessage("当前没有登录。请先登录，或用「新增账号」在新窗口登录。");
     return;
   }
   await saveCapturedSession(app, live, "添加当前账号");
@@ -278,7 +278,7 @@ async function addNewAccount(app: AppRuntime): Promise<void> {
   let saved = false;
   while (!saved) {
     const choice = await vscode.window.showInformationMessage(
-      "请在新打开的 Cursor 窗口里登录。这个窗口保持不动。登录好后点「已登录」。",
+      "请在新打开的窗口里登录。这个窗口保持不动。登录好后点「已登录」。",
       { modal: true },
       "已登录"
     );
@@ -417,7 +417,7 @@ async function confirmAndSwitch(app: AppRuntime, id: string): Promise<void> {
     return;
   }
   const ok = await vscode.window.showWarningMessage(
-    `切换到 ${meta.label}（${meta.email}）？Cursor 会退出并自动重新打开，设置里的账号才会一起换成新的。`,
+    `切换到 ${meta.label}（${meta.email}）？应用会退出并自动重新打开，设置里的账号才会一起换成新的。`,
     { modal: true },
     "切换"
   );
@@ -442,7 +442,7 @@ async function removeAccount(app: AppRuntime, arg: unknown): Promise<void> {
   if (!meta) {
     return;
   }
-  const ok = await vscode.window.showWarningMessage(`删除本机保存的 ${meta.label}？不会注销 Cursor 官网账号。`, { modal: true }, "删除");
+  const ok = await vscode.window.showWarningMessage(`删除本机保存的 ${meta.label}？不会注销官网账号。`, { modal: true }, "删除");
   if (ok !== "删除") {
     return;
   }
@@ -543,12 +543,12 @@ async function restoreBackup(app: AppRuntime): Promise<void> {
       detail: item.label,
       id: item.id,
     })),
-    { title: "恢复切换前的会话", placeHolder: "恢复后 Cursor 会重新打开" }
+    { title: "恢复切换前的会话", placeHolder: "恢复后会重新打开" }
   );
   if (!picked) {
     return;
   }
-  const ok = await vscode.window.showWarningMessage(`恢复 ${picked.label} 的登录会话？Cursor 会退出并自动重新打开。`, { modal: true }, "恢复");
+  const ok = await vscode.window.showWarningMessage(`恢复 ${picked.label} 的登录会话？应用会退出并自动重新打开。`, { modal: true }, "恢复");
   if (ok !== "恢复") {
     return;
   }

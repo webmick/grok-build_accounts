@@ -3,7 +3,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 export interface CursorCliHint {
-  /** 当前 Cursor 的 resources/app，一般用 vscode.env.appRoot */
+  /** 当前应用的 resources/app，一般用 vscode.env.appRoot */
   appRoot?: string;
   /** 可选覆盖；正常情况不需要填 */
   configuredPath?: string;
@@ -12,14 +12,14 @@ export interface CursorCliHint {
 }
 
 /**
- * 解析用来再开一个 Cursor 窗口的启动程序。
- * 不依赖固定安装目录：优先用当前正在运行的这份 Cursor。
+ * 解析用来再开一个登录窗口的启动程序。
+ * 不依赖固定安装目录：优先用当前正在运行的这份应用。
  */
 export function findCursorCli(hint: CursorCliHint = {}): string {
   const configured = hint.configuredPath?.trim();
   if (configured) {
     if (!fs.existsSync(configured)) {
-      throw new Error(`设置里的 Cursor 路径不存在：${configured}`);
+      throw new Error(`设置里的应用路径不存在：${configured}`);
     }
     return configured;
   }
@@ -28,7 +28,7 @@ export function findCursorCli(hint: CursorCliHint = {}): string {
   const found = pickExisting(candidates);
   if (!found) {
     throw new Error(
-      "找不到当前 Cursor 启动程序。扩展会按「当前运行中的 Cursor」定位，不依赖固定安装路径。若仍失败，可在设置里填写 grokBuildAccounts.cursorPath。"
+      "找不到当前应用启动程序。扩展会按「当前正在运行的应用」定位，不依赖固定安装路径。若仍失败，可在设置里填写 grokBuildAccounts.appPath。"
     );
   }
   return found;
@@ -64,14 +64,14 @@ function collectCursorCandidates(hint: CursorCliHint): string[] {
     push(path.join(appRoot, "..", "..", "cursor.exe"));
   };
 
-  // 1) 当前扩展所在的 Cursor（开箱即用，路径随本机安装走）
+  // 1) 当前扩展所在的应用（开箱即用，路径随本机安装走）
   pushAppRoot(hint.appRoot);
 
-  // 2) 扩展宿主可执行文件（通常就是 Cursor.exe）
+  // 2) 扩展宿主可执行文件（通常就是主程序）
   const execPath = hint.execPath || process.execPath;
   pushFromExecutable(execPath, push, pushInstallRoot, pushAppRoot);
 
-  // 3) 本机正在跑的 Cursor 主进程（与安装目录无关）
+  // 3) 本机正在跑的主进程（与安装目录无关）
   for (const exePath of runningCursorExecutables()) {
     pushFromExecutable(exePath, push, pushInstallRoot, pushAppRoot);
   }

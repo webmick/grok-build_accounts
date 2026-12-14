@@ -70,8 +70,8 @@ export class AccountSidebarProvider implements vscode.WebviewViewProvider {
           await vscode.commands.executeCommand("grokBuildAccounts.removeAccount", id);
         }
         break;
-      case "openCursor":
-        await vscode.commands.executeCommand("grokBuildAccounts.openCursorAccount", id);
+      case "openAccountPanel":
+        await vscode.commands.executeCommand("grokBuildAccounts.openAccountPanel", id);
         break;
       default:
         break;
@@ -284,7 +284,7 @@ function renderCard(card: AccountCardModel): string {
     <div class="usage">
       <div class="row">
         <span>已用</span>
-        <button class="percent" data-command="openCursor" data-id="${esc(card.id)}" type="button" title="打开 Cursor 面板">
+        <button class="percent" data-command="openAccountPanel" data-id="${esc(card.id)}" type="button" title="打开账号面板">
           <strong>${esc(card.percentLabel)}</strong>
         </button>
       </div>

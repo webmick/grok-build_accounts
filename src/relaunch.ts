@@ -75,7 +75,7 @@ async function runJob(jobPath: string): Promise<void> {
   try {
     fs.rmSync(jobPath, { force: true });
   } catch {
-    // 启动 Cursor 比删文件更重要。
+    // 启动应用比删文件更重要。
   }
 }
 

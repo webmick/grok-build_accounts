@@ -43,7 +43,7 @@ export class StatusBarController {
     const lowPercent = this.lowPercent;
     if (!email && !account) {
       this.item.text = "$(account) 未登录";
-      this.item.tooltip = "当前 Cursor 没有登录会话";
+      this.item.tooltip = "当前没有登录会话";
       this.item.backgroundColor = undefined;
       return;
     }

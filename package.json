@@ -1,8 +1,8 @@
 {
   "name": "grok-build-accounts",
   "displayName": "Grok Build Accounts",
-  "description": "在本机保存多个 Cursor 登录会话，一键切换，并查看每个号的用量与重置日。",
-  "version": "1.1.0",
+  "description": "在本机保存多个登录会话，一键切换，并查看每个号的用量与重置日。",
+  "version": "1.1.1",
   "publisher": "webmick",
   "author": {
     "name": "Mick"
@@ -108,8 +108,8 @@
         "category": "Grok Build Accounts"
       },
       {
-        "command": "grokBuildAccounts.openCursorAccount",
-        "title": "打开 Cursor 账号面板",
+        "command": "grokBuildAccounts.openAccountPanel",
+        "title": "打开账号面板",
         "category": "Grok Build Accounts"
       }
     ],
@@ -175,12 +175,12 @@
         "grokBuildAccounts.nodePath": {
           "type": "string",
           "default": "",
-          "description": "用于读写 Cursor 状态库的 Node.js 22+ 可执行文件。留空则从 PATH 查找。"
+          "description": "用于读写状态库的 Node.js 22+ 可执行文件。留空则从 PATH 查找。"
         },
-        "grokBuildAccounts.cursorPath": {
+        "grokBuildAccounts.appPath": {
           "type": "string",
           "default": "",
-          "description": "可选。一般留空：扩展会自动使用当前正在运行的 Cursor。仅在自动定位失败时填写 cursor.cmd 或 Cursor.exe 的完整路径。"
+          "description": "可选。一般留空：扩展会自动使用当前正在运行的应用。仅在自动定位失败时填写可执行文件完整路径。"
         }
       }
     }
