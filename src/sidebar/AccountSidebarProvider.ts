@@ -32,46 +32,46 @@ export class AccountSidebarProvider implements vscode.WebviewViewProvider {
     const id = message.id;
     switch (message.command) {
       case "addCurrent":
-        await vscode.commands.executeCommand("cursorAccountManager.addAccount");
+        await vscode.commands.executeCommand("grokBuildAccounts.addAccount");
         break;
       case "add":
-        await vscode.commands.executeCommand("cursorAccountManager.addNewAccount");
+        await vscode.commands.executeCommand("grokBuildAccounts.addNewAccount");
         break;
       case "refreshAll":
-        await vscode.commands.executeCommand("cursorAccountManager.refreshUsage");
+        await vscode.commands.executeCommand("grokBuildAccounts.refreshUsage");
         break;
       case "switch":
         if (id) {
-          await vscode.commands.executeCommand("cursorAccountManager.switchTo", id);
+          await vscode.commands.executeCommand("grokBuildAccounts.switchTo", id);
         }
         break;
       case "refresh":
         if (id) {
-          await vscode.commands.executeCommand("cursorAccountManager.refreshAccount", id);
+          await vscode.commands.executeCommand("grokBuildAccounts.refreshAccount", id);
         }
         break;
       case "rename":
         if (id) {
-          await vscode.commands.executeCommand("cursorAccountManager.renameAccount", id);
+          await vscode.commands.executeCommand("grokBuildAccounts.renameAccount", id);
         }
         break;
       case "reset":
         if (id) {
-          await vscode.commands.executeCommand("cursorAccountManager.setResetDate", id);
+          await vscode.commands.executeCommand("grokBuildAccounts.setResetDate", id);
         }
         break;
       case "update":
         if (id) {
-          await vscode.commands.executeCommand("cursorAccountManager.updateSession", id);
+          await vscode.commands.executeCommand("grokBuildAccounts.updateSession", id);
         }
         break;
       case "remove":
         if (id) {
-          await vscode.commands.executeCommand("cursorAccountManager.removeAccount", id);
+          await vscode.commands.executeCommand("grokBuildAccounts.removeAccount", id);
         }
         break;
       case "openCursor":
-        await vscode.commands.executeCommand("cursorAccountManager.openCursorAccount", id);
+        await vscode.commands.executeCommand("grokBuildAccounts.openCursorAccount", id);
         break;
       default:
         break;

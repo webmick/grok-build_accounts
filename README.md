@@ -1,10 +1,12 @@
-# Cursor 账号管理器
+# Grok Build Accounts
 
 作者：Mick  
-版本：**1.0.0**
+版本：**1.1.0**
 
 本机保存多个 Cursor 登录会话，侧栏一键换号，顺带看每个号的用量和重置时间。  
-数据只写在 `%USERPROFILE%\.cursor-account-manager\`，不上传。
+数据只写在 `%USERPROFILE%\.grok_build_accounts\`，不上传。
+
+> 若本机还有旧目录 `%USERPROFILE%\.cursor-account-manager\`，首次启动会自动迁到新目录。
 
 ## 安装
 
@@ -14,24 +16,26 @@
    node -v
    ```
 
-2. 拿到 `cursor-account-manager-1.0.0.vsix`，任选一种方式安装：
+2. 拿到仓库里的 `grok-build-accounts-1.1.0.vsix`，任选一种方式安装：
 
    - **界面**：扩展面板 → 右上角 `···` → **Install from VSIX…**
    - **命令行**：
 
      ```bash
-     cursor --install-extension cursor-account-manager-1.0.0.vsix --force
+     cursor --install-extension grok-build-accounts-1.1.0.vsix --force
      ```
 
-3. `Ctrl+Shift+P` → **Developer: Reload Window**。左侧应出现「账号管理」。
+3. `Ctrl+Shift+P` → **Developer: Reload Window**。左侧应出现 **Grok Build Accounts**。
+
+若以前装过旧版「Cursor 账号管理器」，可先卸掉再装本包，避免两个扩展并存。
 
 若图标还是白块或版本没变，完全退出 Cursor 再开一次（软重载有时刷不掉活动栏图标）。
 
-一般不用填路径。只有「新增账号」弹窗起不来时，再到设置里搜 `cursorAccountManager.cursorPath`。
+一般不用填路径。只有「新增账号」弹窗起不来时，再到设置里搜 `grokBuildAccounts.cursorPath`。
 
 ## 第一次使用
 
-1. 打开「账号管理」，点 **新增账号**。
+1. 打开 **Grok Build Accounts**，点 **新增账号**。
 2. 会另开一个 Cursor 窗口，在那边登录要存的号；当前窗口不用退出。
 3. 登好后回到原窗口，点 **已登录**，起个备注名。
 4. 其它号重复即可。之后用 **切换账号** 换号。
@@ -46,7 +50,7 @@
 
 - 用量来自 Cursor 当前周期接口；刷新时会尽量带上按模型汇总的 token。
 - 启动时会刷新全部已存账号；非当前号看的是上次结果，不用先切过去。
-- 默认已用 ≥ 80%，或距重置不足 24 小时，会提醒一次（设置里搜「Cursor 账号管理器」可改）。
+- 默认已用 ≥ 80%，或距重置不足 24 小时，会提醒一次（设置里搜「Grok Build Accounts」可改）。
 - 接口挂了可以用 **手动设置重置日**，格式 `YYYY-MM-DD`（北京时间 0 点）。有自动结果时优先自动。
 
 ## 切换账号
@@ -64,7 +68,7 @@
 
 ## 命令
 
-命令面板分类：**账号管理**
+命令面板分类：**Grok Build Accounts**
 
 | 命令 | 作用 |
 |------|------|
@@ -81,7 +85,7 @@
 
 ## 隐私
 
-会话文件里有登录令牌，等价于这台电脑上的 Cursor 登录。别把 `%USERPROFILE%\.cursor-account-manager\` 拷给别人，也别提交进仓库。
+会话文件里有登录令牌，等价于这台电脑上的 Cursor 登录。别把 `%USERPROFILE%\.grok_build_accounts\` 拷给别人，也别提交进仓库。
 
 不做注册、不绕过计费。新增账号时会临时用独立数据目录登录，存完就关；日常仍是一次一个登录态。
 
@@ -94,4 +98,4 @@ npm run package
 ```
 
 `npm run check` 在临时库上验证读写，不会动你正在用的登录。  
-`npm run package` 打出 `.vsix`（默认不进 Git）。
+`npm run package` 打出 `.vsix`。

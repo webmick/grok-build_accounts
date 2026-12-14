@@ -29,19 +29,19 @@ export function registerCommands(app: AppRuntime): vscode.Disposable[] {
   const register = (id: string, handler: (...args: unknown[]) => unknown) =>
     vscode.commands.registerCommand(id, handler);
   return [
-    register("cursorAccountManager.addNewAccount", () => addNewAccount(app)),
-    register("cursorAccountManager.addAccount", () => addAccount(app)),
-    register("cursorAccountManager.switchAccount", () => switchAccount(app)),
-    register("cursorAccountManager.switchTo", (arg?: unknown) => switchTo(app, arg)),
-    register("cursorAccountManager.removeAccount", (arg?: unknown) => removeAccount(app, arg)),
-    register("cursorAccountManager.renameAccount", (arg?: unknown) => renameAccount(app, arg)),
-    register("cursorAccountManager.refreshUsage", () => refreshAll(app, { quiet: false })),
-    register("cursorAccountManager.refreshAccount", (arg?: unknown) => refreshFromTree(app, arg)),
-    register("cursorAccountManager.updateSession", (arg?: unknown) => updateSession(app, arg)),
-    register("cursorAccountManager.setResetDate", (arg?: unknown) => setResetDate(app, arg)),
-    register("cursorAccountManager.restoreBackup", () => restoreBackup(app)),
-    register("cursorAccountManager.showDetails", (arg?: unknown) => showDetails(app, arg)),
-    register("cursorAccountManager.openCursorAccount", (arg?: unknown) => openAccountCursorPanel(app, arg)),
+    register("grokBuildAccounts.addNewAccount", () => addNewAccount(app)),
+    register("grokBuildAccounts.addAccount", () => addAccount(app)),
+    register("grokBuildAccounts.switchAccount", () => switchAccount(app)),
+    register("grokBuildAccounts.switchTo", (arg?: unknown) => switchTo(app, arg)),
+    register("grokBuildAccounts.removeAccount", (arg?: unknown) => removeAccount(app, arg)),
+    register("grokBuildAccounts.renameAccount", (arg?: unknown) => renameAccount(app, arg)),
+    register("grokBuildAccounts.refreshUsage", () => refreshAll(app, { quiet: false })),
+    register("grokBuildAccounts.refreshAccount", (arg?: unknown) => refreshFromTree(app, arg)),
+    register("grokBuildAccounts.updateSession", (arg?: unknown) => updateSession(app, arg)),
+    register("grokBuildAccounts.setResetDate", (arg?: unknown) => setResetDate(app, arg)),
+    register("grokBuildAccounts.restoreBackup", () => restoreBackup(app)),
+    register("grokBuildAccounts.showDetails", (arg?: unknown) => showDetails(app, arg)),
+    register("grokBuildAccounts.openCursorAccount", (arg?: unknown) => openAccountCursorPanel(app, arg)),
   ];
 }
 
@@ -108,7 +108,7 @@ export async function render(app: AppRuntime): Promise<void> {
   const email = sessionEmail(live);
   const accounts = app.store.list();
   const current = email ? app.store.getByEmail(email) : undefined;
-  const low = vscode.workspace.getConfiguration("cursorAccountManager").get<number>("lowUsagePercent") ?? 80;
+  const low = vscode.workspace.getConfiguration("grokBuildAccounts").get<number>("lowUsagePercent") ?? 80;
   app.sidebar.setAccounts(accounts, email, low);
   app.status.update(email, current, low);
 }
@@ -148,7 +148,7 @@ export async function importCurrentAccountIfEmpty(app: AppRuntime): Promise<bool
 }
 
 function cursorCliHint(): CursorCliHint {
-  const configuredPath = vscode.workspace.getConfiguration("cursorAccountManager").get<string>("cursorPath");
+  const configuredPath = vscode.workspace.getConfiguration("grokBuildAccounts").get<string>("cursorPath");
   return {
     appRoot: vscode.env.appRoot,
     execPath: process.execPath,
@@ -599,7 +599,7 @@ async function showDetails(app: AppRuntime, arg: unknown): Promise<void> {
 }
 
 function notify(app: AppRuntime): void {
-  const config = vscode.workspace.getConfiguration("cursorAccountManager");
+  const config = vscode.workspace.getConfiguration("grokBuildAccounts");
   const low = config.get<number>("lowUsagePercent") ?? 80;
   const hours = config.get<number>("resetWarningHours") ?? 24;
   const day = shanghaiDay();

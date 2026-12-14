@@ -1,11 +1,15 @@
 {
-  "name": "cursor-account-manager",
-  "displayName": "Cursor 账号管理器",
+  "name": "grok-build-accounts",
+  "displayName": "Grok Build Accounts",
   "description": "在本机保存多个 Cursor 登录会话，一键切换，并查看每个号的用量与重置日。",
-  "version": "1.0.0",
-  "publisher": "Mick",
+  "version": "1.1.0",
+  "publisher": "webmick",
   "author": {
     "name": "Mick"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webmick/grok-build_accounts.git"
   },
   "icon": "media/icon.png",
   "license": "MIT",
@@ -20,14 +24,14 @@
   ],
   "activationEvents": [
     "onStartupFinished",
-    "onView:cursorAccountManager.accounts"
+    "onView:grokBuildAccounts.accounts"
   ],
   "main": "./out/extension.js",
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "check": "npm run compile && node scripts/self-check.mjs",
-    "package": "npm run compile && vsce package --allow-missing-repository"
+    "package": "npm run compile && vsce package"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -38,142 +42,142 @@
   "contributes": {
     "commands": [
       {
-        "command": "cursorAccountManager.addNewAccount",
+        "command": "grokBuildAccounts.addNewAccount",
         "title": "新增账号",
-        "category": "账号管理",
+        "category": "Grok Build Accounts",
         "icon": "$(add)"
       },
       {
-        "command": "cursorAccountManager.addAccount",
+        "command": "grokBuildAccounts.addAccount",
         "title": "添加当前账号",
-        "category": "账号管理"
+        "category": "Grok Build Accounts"
       },
       {
-        "command": "cursorAccountManager.switchAccount",
+        "command": "grokBuildAccounts.switchAccount",
         "title": "切换账号",
-        "category": "账号管理",
+        "category": "Grok Build Accounts",
         "icon": "$(arrow-swap)"
       },
       {
-        "command": "cursorAccountManager.switchTo",
+        "command": "grokBuildAccounts.switchTo",
         "title": "切换到此账号",
-        "category": "账号管理",
+        "category": "Grok Build Accounts",
         "icon": "$(arrow-swap)"
       },
       {
-        "command": "cursorAccountManager.removeAccount",
+        "command": "grokBuildAccounts.removeAccount",
         "title": "删除账号",
-        "category": "账号管理",
+        "category": "Grok Build Accounts",
         "icon": "$(trash)"
       },
       {
-        "command": "cursorAccountManager.renameAccount",
+        "command": "grokBuildAccounts.renameAccount",
         "title": "重命名账号",
-        "category": "账号管理"
+        "category": "Grok Build Accounts"
       },
       {
-        "command": "cursorAccountManager.refreshUsage",
+        "command": "grokBuildAccounts.refreshUsage",
         "title": "刷新全部用量",
-        "category": "账号管理",
+        "category": "Grok Build Accounts",
         "icon": "$(refresh)"
       },
       {
-        "command": "cursorAccountManager.refreshAccount",
+        "command": "grokBuildAccounts.refreshAccount",
         "title": "刷新此账号用量",
-        "category": "账号管理",
+        "category": "Grok Build Accounts",
         "icon": "$(refresh)"
       },
       {
-        "command": "cursorAccountManager.updateSession",
+        "command": "grokBuildAccounts.updateSession",
         "title": "用当前登录更新此账号",
-        "category": "账号管理"
+        "category": "Grok Build Accounts"
       },
       {
-        "command": "cursorAccountManager.setResetDate",
+        "command": "grokBuildAccounts.setResetDate",
         "title": "手动设置重置日",
-        "category": "账号管理"
+        "category": "Grok Build Accounts"
       },
       {
-        "command": "cursorAccountManager.restoreBackup",
+        "command": "grokBuildAccounts.restoreBackup",
         "title": "恢复切换前的会话",
-        "category": "账号管理"
+        "category": "Grok Build Accounts"
       },
       {
-        "command": "cursorAccountManager.showDetails",
+        "command": "grokBuildAccounts.showDetails",
         "title": "查看账号详情",
-        "category": "账号管理"
+        "category": "Grok Build Accounts"
       },
       {
-        "command": "cursorAccountManager.openCursorAccount",
+        "command": "grokBuildAccounts.openCursorAccount",
         "title": "打开 Cursor 账号面板",
-        "category": "账号管理"
+        "category": "Grok Build Accounts"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "cursorAccountManager",
-          "title": "账号管理",
+          "id": "grokBuildAccounts",
+          "title": "Grok Build Accounts",
           "icon": "media/icon.svg"
         }
       ]
     },
     "views": {
-      "cursorAccountManager": [
+      "grokBuildAccounts": [
         {
           "type": "webview",
-          "id": "cursorAccountManager.accounts",
-          "name": "Cursor 账号"
+          "id": "grokBuildAccounts.accounts",
+          "name": "Accounts"
         }
       ]
     },
     "menus": {
       "view/title": [
         {
-          "command": "cursorAccountManager.addNewAccount",
-          "when": "view == cursorAccountManager.accounts",
+          "command": "grokBuildAccounts.addNewAccount",
+          "when": "view == grokBuildAccounts.accounts",
           "group": "navigation@1"
         },
         {
-          "command": "cursorAccountManager.refreshUsage",
-          "when": "view == cursorAccountManager.accounts",
+          "command": "grokBuildAccounts.refreshUsage",
+          "when": "view == grokBuildAccounts.accounts",
           "group": "navigation@2"
         },
         {
-          "command": "cursorAccountManager.switchAccount",
-          "when": "view == cursorAccountManager.accounts",
+          "command": "grokBuildAccounts.switchAccount",
+          "when": "view == grokBuildAccounts.accounts",
           "group": "navigation@3"
         }
       ]
     },
     "configuration": {
-      "title": "Cursor 账号管理器",
+      "title": "Grok Build Accounts",
       "properties": {
-        "cursorAccountManager.lowUsagePercent": {
+        "grokBuildAccounts.lowUsagePercent": {
           "type": "number",
           "default": 80,
           "minimum": 1,
           "maximum": 100,
           "description": "已用比例达到该百分比时提醒。"
         },
-        "cursorAccountManager.resetWarningHours": {
+        "grokBuildAccounts.resetWarningHours": {
           "type": "number",
           "default": 24,
           "minimum": 1,
           "maximum": 168,
           "description": "距离重置时间少于此小时数时提醒。"
         },
-        "cursorAccountManager.refreshOnStartup": {
+        "grokBuildAccounts.refreshOnStartup": {
           "type": "boolean",
           "default": true,
           "description": "启动时用已保存的会话刷新各账号用量。"
         },
-        "cursorAccountManager.nodePath": {
+        "grokBuildAccounts.nodePath": {
           "type": "string",
           "default": "",
           "description": "用于读写 Cursor 状态库的 Node.js 22+ 可执行文件。留空则从 PATH 查找。"
         },
-        "cursorAccountManager.cursorPath": {
+        "grokBuildAccounts.cursorPath": {
           "type": "string",
           "default": "",
           "description": "可选。一般留空：扩展会自动使用当前正在运行的 Cursor。仅在自动定位失败时填写 cursor.cmd 或 Cursor.exe 的完整路径。"

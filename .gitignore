@@ -2,6 +2,7 @@ node_modules/
 out/
 *.vsixmanifest
 .cursor-account-manager/
+.grok_build_accounts/
 *.log
 .cursor/
 scripts/draw-icon.ps1

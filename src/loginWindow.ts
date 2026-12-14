@@ -28,7 +28,7 @@ export function findCursorCli(hint: CursorCliHint = {}): string {
   const found = pickExisting(candidates);
   if (!found) {
     throw new Error(
-      "找不到当前 Cursor 启动程序。扩展会按「当前运行中的 Cursor」定位，不依赖固定安装路径。若仍失败，可在设置里填写 cursorAccountManager.cursorPath。"
+      "找不到当前 Cursor 启动程序。扩展会按「当前运行中的 Cursor」定位，不依赖固定安装路径。若仍失败，可在设置里填写 grokBuildAccounts.cursorPath。"
     );
   }
   return found;

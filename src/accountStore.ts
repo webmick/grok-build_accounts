@@ -5,7 +5,16 @@ import * as path from "path";
 import type { AccountMeta, BackupInfo, PendingSwitch, SessionEntries } from "./types";
 
 export function dataRoot(): string {
-  return path.join(os.homedir(), ".cursor-account-manager");
+  const root = path.join(os.homedir(), ".grok_build_accounts");
+  const legacy = path.join(os.homedir(), ".cursor-account-manager");
+  if (!fs.existsSync(root) && fs.existsSync(legacy)) {
+    try {
+      fs.renameSync(legacy, root);
+    } catch {
+      return legacy;
+    }
+  }
+  return root;
 }
 
 export function pendingSessionPath(root = dataRoot()): string {

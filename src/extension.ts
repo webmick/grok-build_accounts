@@ -8,9 +8,9 @@ import { AccountSidebarProvider } from "./sidebar/AccountSidebarProvider";
 import { StatusBarController } from "./statusBar";
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  const output = vscode.window.createOutputChannel("Cursor 账号管理器");
+  const output = vscode.window.createOutputChannel("Grok Build Accounts");
   context.subscriptions.push(output);
-  const configured = vscode.workspace.getConfiguration("cursorAccountManager").get<string>("nodePath");
+  const configured = vscode.workspace.getConfiguration("grokBuildAccounts").get<string>("nodePath");
   let nodePath: string;
   try {
     nodePath = await findNodeBinary(configured);
@@ -38,7 +38,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return;
     }
     if (pending === "giveup") {
-      void vscode.window.showWarningMessage("切换后的登录没有保住。可以用「账号管理: 恢复切换前的会话」，或重新登录后更新会话。");
+      void vscode.window.showWarningMessage("切换后的登录没有保住。可以用「Grok Build Accounts: 恢复切换前的会话」，或重新登录后更新会话。");
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -48,7 +48,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const sidebar = new AccountSidebarProvider(resolveAuthor(context));
   const status = new StatusBarController();
-  const view = vscode.window.registerWebviewViewProvider("cursorAccountManager.accounts", sidebar, {
+  const view = vscode.window.registerWebviewViewProvider("grokBuildAccounts.accounts", sidebar, {
     webviewOptions: { retainContextWhenHidden: true },
   });
   const app = { store, sessions, sidebar, status, output, nodePath, workerPath, relaunchPath };
@@ -65,7 +65,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return;
   }
 
-  const refreshOnStartup = vscode.workspace.getConfiguration("cursorAccountManager").get<boolean>("refreshOnStartup") ?? true;
+  const refreshOnStartup = vscode.workspace.getConfiguration("grokBuildAccounts").get<boolean>("refreshOnStartup") ?? true;
   if (refreshOnStartup && store.list().length) {
     status.setPhase("refresh");
     void refreshAll(app, { quiet: true })

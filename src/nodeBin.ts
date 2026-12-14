@@ -16,7 +16,7 @@ export function findNodeBinary(explicitPath?: string): Promise<string> {
             .filter(Boolean);
       const candidates = [...fromPath, ...fallbackNodePaths()];
       if (!candidates.length) {
-        reject(new Error("找不到 Node.js。请安装 Node.js 22 或在设置里填写 cursorAccountManager.nodePath。"));
+        reject(new Error("找不到 Node.js。请安装 Node.js 22 或在设置里填写 grokBuildAccounts.nodePath。"));
         return;
       }
       void pickNode(candidates).then(resolve, reject);

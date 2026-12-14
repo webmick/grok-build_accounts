@@ -11,7 +11,7 @@ export class StatusBarController {
 
   constructor() {
     this.item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-    this.item.command = "cursorAccountManager.accounts.focus";
+    this.item.command = "grokBuildAccounts.accounts.focus";
     this.item.show();
     this.paint();
   }
